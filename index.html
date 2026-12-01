@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Никотин">
+  <meta name="theme-color" content="#f6f7fb">
+  <title>Никотиновый календарь</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Трекер привычки</p>
+        <h1>Никотиновый календарь</h1>
+        <p class="subtitle">Отмечайте сигареты и спрей Никоретте, чтобы видеть реальную картину по дням.</p>
+      </div>
+      <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
+    </header>
+
+    <section class="stats" aria-label="Статистика">
+      <article class="stat-card">
+        <span class="stat-label">За выбранный день</span>
+        <div class="stat-values">
+          <div class="stat-value"><span id="dayCigs">0</span><small>сигарет</small></div>
+          <div class="stat-value"><span id="daySpray">0</span><small>спреев</small></div>
+        </div>
+      </article>
+      <article class="stat-card">
+        <span class="stat-label">За месяц</span>
+        <div class="stat-values">
+          <div class="stat-value"><span id="monthCigs">0</span><small>сигарет</small></div>
+          <div class="stat-value"><span id="monthSpray">0</span><small>спреев</small></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="calendar-card" aria-label="Календарь">
+      <div class="calendar-head">
+        <button class="nav-btn" id="prevMonth" type="button" aria-label="Предыдущий месяц">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <div class="month-label">
+          <h2 id="monthLabel"></h2>
+          <p id="selectedLabel"></p>
+        </div>
+        <button class="nav-btn" id="nextMonth" type="button" aria-label="Следующий месяц">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+      </div>
+
+      <div class="weekdays" aria-hidden="true">
+        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+      </div>
+      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Дни месяца"></div>
+      <div class="legend">
+        <span><i class="dot dot-cig"></i>Сигарета</span>
+        <span><i class="dot dot-spray"></i>Спрей</span>
+      </div>
+    </section>
+
+    <section class="day-card" aria-label="Записи за день">
+      <div class="day-card-head">
+        <div>
+          <p class="eyebrow">Выбранный день</p>
+          <h2 id="dayTitle"></h2>
+        </div>
+      </div>
+
+      <form class="entry-form" id="entryForm">
+        <div class="type-toggle" role="radiogroup" aria-label="Тип записи">
+          <label class="type-option">
+            <input type="radio" name="type" value="cigarette" checked>
+            <span class="type-pill"><span class="pill-icon">🚬</span>Сигарета</span>
+          </label>
+          <label class="type-option">
+            <input type="radio" name="type" value="spray">
+            <span class="type-pill"><span class="pill-icon">💨</span>Спрей Никоретте</span>
+          </label>
+        </div>
+
+        <div class="form-row">
+          <label class="field">
+            <span>Время</span>
+            <input type="time" id="timeInput" required>
+          </label>
+          <label class="field">
+            <span id="amountLabel">Количество</span>
+            <input type="number" id="amountInput" min="1" max="99" value="1" inputmode="numeric" required>
+          </label>
+        </div>
+
+        <label class="field">
+          <span>Заметка <small>(необязательно)</small></span>
+          <input type="text" id="noteInput" maxlength="120" placeholder="Например: после кофе">
+        </label>
+
+        <button class="add-btn" type="submit">Добавить запись</button>
+      </form>
+
+      <div class="entries-wrap">
+        <div class="entries-head">
+          <h3>Записи</h3>
+          <span class="entries-count" id="entriesCount">0</span>
+        </div>
+        <ul class="entries-list" id="entriesList"></ul>
+        <p class="empty-state" id="emptyState">В этот день записей пока нет.</p>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>Данные сохраняются только на этом устройстве в браузере.</p>
+    </footer>
+  </div>
+
+  <template id="entryTemplate">
+    <li class="entry-item">
+      <div class="entry-main">
+        <div class="entry-badge"></div>
+        <div class="entry-body">
+          <div class="entry-title-row">
+            <span class="entry-title"></span>
+            <span class="entry-time"></span>
+          </div>
+          <p class="entry-note"></p>
+        </div>
+      </div>
+      <button class="delete-btn" type="button" aria-label="Удалить запись">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+      </button>
+    </li>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
