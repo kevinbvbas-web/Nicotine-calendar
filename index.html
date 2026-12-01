@@ -22,103 +22,225 @@
       <div>
         <p class="eyebrow">Трекер привычки</p>
         <h1>Никотиновый календарь</h1>
-        <p class="subtitle">Отмечайте сигареты и спрей Никоретте, чтобы видеть реальную картину по дням.</p>
+        <p class="subtitle" id="heroSubtitle">Отмечайте сигареты и спрей Никоретте, чтобы видеть реальную картину по дням.</p>
       </div>
-      <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
+      <div class="hero-actions">
+        <div class="sync-badge" id="syncBadge" title="Статус синхронизации">Локально</div>
+        <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
+      </div>
     </header>
 
-    <section class="stats" aria-label="Статистика">
-      <article class="stat-card">
-        <span class="stat-label">За выбранный день</span>
-        <div class="stat-values">
-          <div class="stat-value"><span id="dayCigs">0</span><small>сигарет</small></div>
-          <div class="stat-value"><span id="daySpray">0</span><small>спреев</small></div>
-        </div>
-      </article>
-      <article class="stat-card">
-        <span class="stat-label">За месяц</span>
-        <div class="stat-values">
-          <div class="stat-value"><span id="monthCigs">0</span><small>сигарет</small></div>
-          <div class="stat-value"><span id="monthSpray">0</span><small>спреев</small></div>
-        </div>
-      </article>
-    </section>
+    <nav class="tabs" aria-label="Разделы">
+      <button class="tab-btn active" data-tab="calendar" type="button">Календарь</button>
+      <button class="tab-btn" data-tab="charts" type="button">Графики</button>
+      <button class="tab-btn" data-tab="profile" type="button">Профиль</button>
+    </nav>
 
-    <section class="calendar-card" aria-label="Календарь">
-      <div class="calendar-head">
-        <button class="nav-btn" id="prevMonth" type="button" aria-label="Предыдущий месяц">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <div class="month-label">
-          <h2 id="monthLabel"></h2>
-          <p id="selectedLabel"></p>
-        </div>
-        <button class="nav-btn" id="nextMonth" type="button" aria-label="Следующий месяц">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-      </div>
+    <main>
+      <section class="tab-panel active" id="tab-calendar">
+        <section class="stats" aria-label="Статистика">
+          <article class="stat-card">
+            <span class="stat-label">За выбранный день</span>
+            <div class="stat-values">
+              <div class="stat-value"><span id="dayCigs">0</span><small>сигарет</small></div>
+              <div class="stat-value"><span id="daySpray">0</span><small>спреев</small></div>
+            </div>
+          </article>
+          <article class="stat-card">
+            <span class="stat-label">За месяц</span>
+            <div class="stat-values">
+              <div class="stat-value"><span id="monthCigs">0</span><small>сигарет</small></div>
+              <div class="stat-value"><span id="monthSpray">0</span><small>спреев</small></div>
+            </div>
+          </article>
+        </section>
 
-      <div class="weekdays" aria-hidden="true">
-        <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
-      </div>
-      <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Дни месяца"></div>
-      <div class="legend">
-        <span><i class="dot dot-cig"></i>Сигарета</span>
-        <span><i class="dot dot-spray"></i>Спрей</span>
-      </div>
-    </section>
+        <section class="calendar-card" aria-label="Календарь">
+          <div class="calendar-head">
+            <button class="nav-btn" id="prevMonth" type="button" aria-label="Предыдущий месяц">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="month-label">
+              <h2 id="monthLabel"></h2>
+              <p id="selectedLabel"></p>
+            </div>
+            <button class="nav-btn" id="nextMonth" type="button" aria-label="Следующий месяц">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+          </div>
 
-    <section class="day-card" aria-label="Записи за день">
-      <div class="day-card-head">
-        <div>
-          <p class="eyebrow">Выбранный день</p>
-          <h2 id="dayTitle"></h2>
-        </div>
-      </div>
+          <div class="weekdays" aria-hidden="true">
+            <span>Пн</span><span>Вт</span><span>Ср</span><span>Чт</span><span>Пт</span><span>Сб</span><span>Вс</span>
+          </div>
+          <div class="calendar-grid" id="calendarGrid" role="grid" aria-label="Дни месяца"></div>
+          <div class="legend">
+            <span><i class="dot dot-cig"></i>Сигарета</span>
+            <span><i class="dot dot-spray"></i>Спрей</span>
+          </div>
+        </section>
 
-      <form class="entry-form" id="entryForm">
-        <div class="type-toggle" role="radiogroup" aria-label="Тип записи">
-          <label class="type-option">
-            <input type="radio" name="type" value="cigarette" checked>
-            <span class="type-pill"><span class="pill-icon">🚬</span>Сигарета</span>
-          </label>
-          <label class="type-option">
-            <input type="radio" name="type" value="spray">
-            <span class="type-pill"><span class="pill-icon">💨</span>Спрей Никоретте</span>
-          </label>
-        </div>
+        <section class="day-card" aria-label="Записи за день">
+          <div class="day-card-head">
+            <div>
+              <p class="eyebrow">Выбранный день</p>
+              <h2 id="dayTitle"></h2>
+            </div>
+          </div>
 
-        <div class="form-row">
-          <label class="field">
-            <span>Время</span>
-            <input type="time" id="timeInput" required>
-          </label>
-          <label class="field">
-            <span id="amountLabel">Количество</span>
-            <input type="number" id="amountInput" min="1" max="99" value="1" inputmode="numeric" required>
-          </label>
-        </div>
+          <form class="entry-form" id="entryForm">
+            <div class="type-toggle" role="radiogroup" aria-label="Тип записи">
+              <label class="type-option">
+                <input type="radio" name="type" value="cigarette" checked>
+                <span class="type-pill"><span class="pill-icon">🚬</span>Сигарета</span>
+              </label>
+              <label class="type-option">
+                <input type="radio" name="type" value="spray">
+                <span class="type-pill"><span class="pill-icon">💨</span>Спрей Никоретте</span>
+              </label>
+            </div>
 
-        <label class="field">
-          <span>Заметка <small>(необязательно)</small></span>
-          <input type="text" id="noteInput" maxlength="120" placeholder="Например: после кофе">
-        </label>
+            <div class="form-row">
+              <label class="field">
+                <span>Время</span>
+                <input type="time" id="timeInput" required>
+              </label>
+              <label class="field">
+                <span id="amountLabel">Количество</span>
+                <input type="number" id="amountInput" min="1" max="99" value="1" inputmode="numeric" required>
+              </label>
+            </div>
 
-        <button class="add-btn" type="submit">Добавить запись</button>
-      </form>
+            <label class="field">
+              <span>Заметка <small>(необязательно)</small></span>
+              <input type="text" id="noteInput" maxlength="120" placeholder="Например: после кофе">
+            </label>
 
-      <div class="entries-wrap">
-        <div class="entries-head">
-          <h3>Записи</h3>
-          <span class="entries-count" id="entriesCount">0</span>
-        </div>
-        <ul class="entries-list" id="entriesList"></ul>
-        <p class="empty-state" id="emptyState">В этот день записей пока нет.</p>
-      </div>
-    </section>
+            <button class="add-btn" type="submit">Добавить запись</button>
+          </form>
+
+          <div class="entries-wrap">
+            <div class="entries-head">
+              <h3>Записи</h3>
+              <span class="entries-count" id="entriesCount">0</span>
+            </div>
+            <ul class="entries-list" id="entriesList"></ul>
+            <p class="empty-state" id="emptyState">В этот день записей пока нет.</p>
+          </div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-charts" hidden>
+        <section class="card chart-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Динамика</p>
+              <h2>Последние 14 дней</h2>
+            </div>
+            <div class="chart-legend">
+              <span><i class="dot dot-cig"></i>Сигареты</span>
+              <span><i class="dot dot-spray"></i>Спрей</span>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="dailyChart" height="240" aria-label="График по дням" role="img"></canvas>
+          </div>
+        </section>
+
+        <section class="card chart-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Обзор</p>
+              <h2>Последние 6 месяцев</h2>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="monthlyChart" height="240" aria-label="График по месяцам" role="img"></canvas>
+          </div>
+        </section>
+
+        <section class="card summary-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Сводка</p>
+              <h2>Краткая статистика</h2>
+            </div>
+          </div>
+          <div class="summary-grid" id="summaryGrid"></div>
+        </section>
+      </section>
+
+      <section class="tab-panel" id="tab-profile" hidden>
+        <section class="card profile-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Аккаунт</p>
+              <h2 id="profileTitle">Личный кабинет</h2>
+            </div>
+          </div>
+
+          <div id="authMissing" class="notice" hidden>
+            <strong>Синхронизация не настроена.</strong>
+            <p>Сейчас календарь работает локально на этом устройстве. Чтобы включить учетные записи и синхронизацию между устройствами, заполните <code>config.js</code> ключами Supabase и создайте таблицу <code>entries</code>. Инструкция в README.</p>
+          </div>
+
+          <div id="authSignedOut" hidden>
+            <p class="profile-lead">Войдите, чтобы хранить записи в своем аккаунте и видеть их на разных устройствах.</p>
+            <form id="authForm" class="auth-form">
+              <label class="field">
+                <span>Email</span>
+                <input type="email" id="authEmail" autocomplete="email" required placeholder="you@example.com">
+              </label>
+              <label class="field">
+                <span>Пароль</span>
+                <input type="password" id="authPassword" autocomplete="current-password" required minlength="6" placeholder="Минимум 6 символов">
+              </label>
+              <div class="auth-actions">
+                <button class="add-btn" type="submit" id="signInBtn">Войти</button>
+                <button class="secondary-btn" type="button" id="signUpBtn">Создать аккаунт</button>
+              </div>
+            </form>
+            <p class="auth-message" id="authMessage" aria-live="polite"></p>
+          </div>
+
+          <div id="authSignedIn" hidden>
+            <div class="profile-info">
+              <div class="avatar" id="profileAvatar">U</div>
+              <div>
+                <div class="profile-email" id="profileEmail"></div>
+                <div class="profile-status" id="profileStatus">Синхронизация включена</div>
+              </div>
+            </div>
+            <div class="profile-stats" id="profileStats"></div>
+            <div class="profile-actions">
+              <button class="secondary-btn" type="button" id="syncNowBtn">Синхронизировать сейчас</button>
+              <button class="danger-btn" type="button" id="signOutBtn">Выйти</button>
+            </div>
+            <p class="auth-message" id="profileMessage" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="card profile-card">
+          <div class="card-head">
+            <div>
+              <p class="eyebrow">Данные</p>
+              <h2>Резервная копия</h2>
+            </div>
+          </div>
+          <p class="profile-lead">Можно экспортировать записи в файл или импортировать их на другом устройстве.</p>
+          <div class="profile-actions">
+            <button class="secondary-btn" type="button" id="exportBtn">Экспорт JSON</button>
+            <label class="secondary-btn file-btn">
+              Импорт JSON
+              <input type="file" id="importInput" accept="application/json" hidden>
+            </label>
+          </div>
+          <p class="auth-message" id="dataMessage" aria-live="polite"></p>
+        </section>
+      </section>
+    </main>
 
     <footer class="footer">
-      <p>Данные сохраняются только на этом устройстве в браузере.</p>
+      <p id="footerText">Данные сохраняются на этом устройстве. Для синхронизации войдите в аккаунт.</p>
     </footer>
   </div>
 
@@ -140,6 +262,8 @@
     </li>
   </template>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+  <script src="config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
