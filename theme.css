@@ -1,0 +1,150 @@
+/* ===== Фоновая иллюстрация: мозг, формула никотина, дымок ===== */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: url('bg-light.svg') center / cover no-repeat;
+}
+
+/* ===== Кнопка переключения темы ===== */
+.theme-btn {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #d7e5f5;
+  background: rgba(255,255,255,0.75);
+  backdrop-filter: blur(8px);
+  border-radius: 999px;
+  font-size: 17px;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  padding: 0;
+}
+.theme-btn:active { transform: translateY(1px); }
+
+/* ===== Тёмная тема ===== */
+:root[data-theme="dark"] {
+  --bg: #12161d;
+  --bg-accent: #131a23;
+  --card: #1a212c;
+  --card-alt: #1f2733;
+  --text: #e8edf4;
+  --muted: #97a5b8;
+  --line: #2b3545;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+html[data-theme="dark"] body {
+  background:
+    radial-gradient(1200px 500px at 50% -100px, #1c2f4a 0%, transparent 65%),
+    linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 220px);
+}
+html[data-theme="dark"] body::before { background-image: url('bg-dark.svg'); }
+
+html[data-theme="dark"] .eyebrow { color: #7fa8d9; }
+html[data-theme="dark"] .subtitle { color: var(--muted); }
+
+html[data-theme="dark"] .sync-badge { background: #232d3b; color: #9db0c5; }
+html[data-theme="dark"] .sync-badge.online { background: #16302a; color: #6fd7a8; }
+html[data-theme="dark"] .sync-badge.syncing { background: #332a16; color: #e8c468; }
+html[data-theme="dark"] .sync-badge.error { background: #38201f; color: #f09a9a; }
+
+html[data-theme="dark"] .today-btn,
+html[data-theme="dark"] .theme-btn {
+  border-color: #334154;
+  background: rgba(26, 33, 44, 0.75);
+}
+
+html[data-theme="dark"] .tabs {
+  background: rgba(26, 33, 44, 0.7);
+  border-color: rgba(43, 53, 69, 0.8);
+}
+html[data-theme="dark"] .tab-btn.active {
+  background: var(--card);
+  color: var(--text);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+}
+
+html[data-theme="dark"] .nav-btn { background: var(--card); border-color: var(--line); }
+html[data-theme="dark"] .nav-btn:active { background: #232d3b; }
+
+html[data-theme="dark"] .day-cell:hover { background: #202938; }
+html[data-theme="dark"] .day-cell.today .day-num { background: #1e3350; color: #7db3f5; }
+html[data-theme="dark"] .day-cell.selected { background: #1c2940; border-color: #2f4564; }
+
+html[data-theme="dark"] .edit-indicator { background: #1e3350; color: #8ab8f8; }
+html[data-theme="dark"] .entry-form.editing {
+  border-color: #2f4a75;
+  background: #1c2635;
+  box-shadow: inset 0 0 0 1px #24406b;
+}
+
+html[data-theme="dark"] .type-pill,
+html[data-theme="dark"] .product-pill {
+  border-color: var(--line);
+  background: var(--card);
+}
+html[data-theme="dark"] .type-option input:checked + .type-pill,
+html[data-theme="dark"] .product-option input:checked + .product-pill {
+  border-color: #2f4a75;
+  background: #1e3350;
+  color: #8ab8f8;
+}
+
+html[data-theme="dark"] .field input {
+  border-color: rgba(51, 65, 84, 0.5);
+  background: #171d27;
+  color: var(--text);
+}
+html[data-theme="dark"] .field input:focus {
+  outline-color: #2f4a75;
+  border-color: #3d5a85;
+}
+html[data-theme="dark"] .field span { color: #b8c5d6; }
+
+html[data-theme="dark"] .entries-count { background: #232d3b; color: #9db0c5; }
+html[data-theme="dark"] .entry-item { border-color: var(--line); background: var(--card); }
+html[data-theme="dark"] .entry-item.editing { border-color: #2f4a75; background: #1c2635; }
+html[data-theme="dark"] .icon-btn { color: #6d7d92; }
+html[data-theme="dark"] .edit-btn:hover { background: #1e2c40; color: #7db3f5; }
+html[data-theme="dark"] .delete-btn:hover { background: #38201f; color: #f09a9a; }
+html[data-theme="dark"] .empty-state {
+  border-color: #334154;
+  background: #171d27;
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .range-btn {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--muted);
+}
+
+html[data-theme="dark"] .secondary-btn,
+html[data-theme="dark"] .danger-btn {
+  border-color: var(--line);
+  background: var(--card);
+  color: var(--text);
+}
+html[data-theme="dark"] .secondary-btn:hover { background: #232d3b; }
+html[data-theme="dark"] .danger-btn {
+  color: #f09a9a;
+  border-color: #4a2a28;
+  background: #241a1a;
+}
+html[data-theme="dark"] .danger-btn:hover { background: #2c1d1d; }
+html[data-theme="dark"] .file-btn { color: var(--text); }
+
+html[data-theme="dark"] .notice {
+  background: #2b2312;
+  border-color: #4d3d1a;
+  color: #d9c48a;
+}
+html[data-theme="dark"] .notice code { background: rgba(255, 255, 255, 0.08); }
+
+html[data-theme="dark"] .auth-message.error { color: #f09a9a; }
+html[data-theme="dark"] .auth-message.success { color: #6fd7a8; }
