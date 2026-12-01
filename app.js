@@ -127,7 +127,7 @@
     return n;
   }
   function ariaLabelForDate(date, totals) {
-    const parts = trackedTypes().filter(t => totals[t] > 0).map(t => `${TYPE_META[t].label}: ${totals[t]}`);
+    const parts = displayTypes().filter(t => totals[t] > 0).map(t => `${TYPE_META[t].label}: ${totals[t]}`);
     return date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' }) + (parts.length ? ', ' + parts.join(', ') : ', нет записей');
   }
 
@@ -143,6 +143,18 @@
   }
   function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
   function trackedTypes() { return state.settings.tracked.filter(t => TYPE_META[t]); }
+  // Продукты для отображения в статистике, графиках и календаре:
+  // выбранные в профиле + все реально использованные (есть хотя бы одна запись).
+  // Форма ввода при этом показывает только выбранные в профиле (trackedTypes()).
+  function displayTypes() {
+    const set = new Set(trackedTypes());
+    for (const list of Object.values(state.data.entries)) {
+      if (!Array.isArray(list)) continue;
+      for (const e of list) if (TYPE_META[e.type]) set.add(e.type);
+    }
+    // Сохраняем канонический порядок TYPE_META
+    return TYPE_META_KEYS.filter(t => set.has(t));
+  }
   function primaryType() { return trackedTypes()[0] || 'cigarette'; }
 
   function loadData() {
@@ -173,6 +185,7 @@
     bindSettings();
     bindDataTransfer();
     bindTheme();
+    bindFab();
 
     timeInput.value = currentTime();
     renderTypeControls();
@@ -182,6 +195,33 @@
 
     window.addEventListener('resize', debounce(() => { if (state.tab === 'charts') renderCharts(); }, 120));
     registerServiceWorker();
+  }
+
+  // ---- Плавающая кнопка быстрого добавления (FAB) ----
+  function bindFab() {
+    const fab = $('fabAdd');
+    const form = $('entryForm');
+    if (!fab || !form) return;
+
+    // Скрываем кнопку, когда форма и так видна на экране
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        fab.classList.toggle('is-hidden', entries[0].isIntersecting);
+      }, { threshold: 0.5 });
+      io.observe(form);
+    }
+
+    fab.addEventListener('click', () => {
+      // Если мы на другой вкладке — возвращаемся на «Календарь»
+      if (state.tab !== 'calendar') {
+        const calendarTabBtn = document.querySelector('.tab-btn[data-tab="calendar"]');
+        if (calendarTabBtn) calendarTabBtn.click();
+      }
+      form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      form.classList.remove('flash');
+      void form.offsetWidth; // перезапуск анимации подсветки
+      form.classList.add('flash');
+    });
   }
 
   function registerServiceWorker() {
@@ -302,7 +342,7 @@
     const offset = (firstDay.getDay() + 6) % 7; // Пн = 0
     const gridStart = new Date(year, month, 1 - offset);
     const todayISO = toISODate(new Date());
-    const tracked = trackedTypes();
+    const tracked = displayTypes();
 
     for (let i = 0; i < 42; i++) {
       const date = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + i);
@@ -353,7 +393,23 @@
   function renderLegend() {
     if (!legend) return;
     legend.innerHTML = '';
-    trackedTypes().forEach(t => {
+    // В легенде календаря показываем только продукты, реально использованные
+    // в просматриваемом месяце (есть хотя бы одна запись с этим типом).
+    const prefix = monthPrefix(state.viewDate);
+    const usedInMonth = new Set();
+    for (const [iso, entries] of Object.entries(state.data.entries)) {
+      if (!iso.startsWith(prefix) || !Array.isArray(entries)) continue;
+      for (const e of entries) if (TYPE_META[e.type]) usedInMonth.add(e.type);
+    }
+    const list = TYPE_META_KEYS.filter(t => usedInMonth.has(t));
+    if (!list.length) {
+      const span = document.createElement('span');
+      span.className = 'legend-empty';
+      span.textContent = 'В этом месяце записей нет';
+      legend.appendChild(span);
+      return;
+    }
+    list.forEach(t => {
       const span = document.createElement('span');
       const dot = document.createElement('i');
       dot.className = 'dot';
@@ -523,7 +579,7 @@
 
   // ---- Stats ----
   function renderStats() {
-    const tracked = trackedTypes();
+    const tracked = displayTypes();
     const dayTotals = totalsFor(getEntries(state.selectedDate));
     const prefix = monthPrefix(state.viewDate);
     const monthTotals = {}; tracked.forEach(t => monthTotals[t] = 0);
@@ -551,9 +607,14 @@
     const range = RANGES[state.chartRange] || RANGES['14d'];
     $('chartTitle').textContent = rangeLabelTitle(state.chartRange);
     const chartData = getChartData(state.chartRange);
-    const series = trackedTypes().map(t => ({
-      label: TYPE_META[t].label, key: t, data: chartData.series[t] || [], color: TYPE_META[t].color
-    }));
+    // В график и его легенду попадают только продукты, у которых есть
+    // хотя бы одна ненулевая точка в выбранном диапазоне — лишние
+    // (использованные в другие месяцы) нулевые серии не показываем.
+    const series = displayTypes()
+      .map(t => ({
+        label: TYPE_META[t].label, key: t, data: chartData.series[t] || [], color: TYPE_META[t].color
+      }))
+      .filter(s => (s.data || []).some(v => v > 0));
     renderChartLegend(series);
     drawBarChart($('mainChart'), chartData, series);
     state.lastChart = chartData;
@@ -589,7 +650,7 @@
     const range = RANGES[key] || RANGES['14d'];
     const today = new Date();
     const labels = [], fullLabels = [];
-    const tracked = trackedTypes();
+    const tracked = displayTypes();
     const series = {}; tracked.forEach(t => series[t] = []);
 
     if (key === '1d') {
@@ -814,7 +875,7 @@
   function renderSummary(range) {
     const today = new Date();
     const days = range.days;
-    const tracked = trackedTypes();
+    const tracked = displayTypes();
     const sums = {}; tracked.forEach(t => sums[t] = 0);
     let activeDays = 0;
     for (let i = 0; i < days; i++) {

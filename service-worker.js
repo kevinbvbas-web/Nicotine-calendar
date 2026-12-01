@@ -1,6 +1,9 @@
 /* Service worker: офлайн-режим для Никотинового календаря.
    Стратегия stale-while-revalidate: мгновенно отдаем кэш, в фоне обновляем. */
-const CACHE = 'nicotine-calendar-v6';
+const CACHE = 'nicotine-calendar-v11';
+// Файлы кода и стилей: сначала сеть, при офлайне — кэш.
+// Иначе после обновления приложения браузер один сеанс показывает устаревший JS.
+const NETWORK_FIRST = ['./app.js', './styles.css', './manifest.webmanifest'];
 const ASSETS = [
   './',
   './index.html',
@@ -47,7 +50,23 @@ self.addEventListener('fetch', (e) => {
     return;
   }
 
-  // Остальное (css/js/svg/шрифты): кэш + фоновое обновление
+  const urlPath = new URL(req.url).pathname.split('/').pop();
+  if (NETWORK_FIRST.includes('./' + urlPath)) {
+    e.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE).then((c) => c.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+    );
+    return;
+  }
+
+  // Остальное (svg и т.п.): кэш + фоновое обновление
   e.respondWith(
     caches.match(req).then((cached) => {
       const network = fetch(req)

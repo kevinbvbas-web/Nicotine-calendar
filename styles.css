@@ -276,7 +276,8 @@ button { color: inherit; }
 .marker.spray { color: #1b7f57; background: var(--spray-soft); }
 .legend {
   display: flex;
-  gap: 16px;
+  flex-wrap: wrap; /* при большом числе продуктов элементы переносятся на следующую строку */
+  gap: 8px 16px;
   margin-top: 14px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
@@ -284,7 +285,8 @@ button { color: inherit; }
   color: var(--muted);
   font-weight: 600;
 }
-.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; max-width: 100%; white-space: nowrap; }
+.legend .legend-empty { color: var(--muted); font-weight: 500; font-style: italic; opacity: 0.85; }
 .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
 .dot-cig { background: var(--cig); }
 .dot-spray { background: var(--spray); }
@@ -404,6 +406,44 @@ button { color: inherit; }
   box-shadow: 0 8px 20px rgba(31, 122, 236, 0.28);
 }
 .add-btn:active { transform: translateY(1px); }
+
+/* ===== Плавающая кнопка быстрого добавления (FAB) ===== */
+.fab {
+  position: fixed;
+  /* На десктопе прижимается к правому краю контента, на мобильных — к краю экрана */
+  right: max(16px, calc(50% - 380px + 16px));
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  border: 0;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #2b84f0, #1f73df);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(31, 122, 236, 0.42);
+  z-index: 900;
+  transition: transform .15s, opacity .25s, visibility .25s;
+}
+.fab svg { width: 24px; height: 24px; }
+.fab:hover { transform: scale(1.05); }
+.fab:active { transform: scale(0.94); }
+.fab:focus-visible { outline: 3px solid #9bc1f5; outline-offset: 2px; }
+.fab.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: scale(0.85);
+}
+
+/* Подсветка формы при переходе по FAB */
+.entry-form.flash { animation: form-flash 1.4s ease; }
+@keyframes form-flash {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(43, 132, 240, 0); }
+  35% { box-shadow: 0 0 0 5px rgba(43, 132, 240, 0.35); }
+  70% { box-shadow: 0 0 0 3px rgba(43, 132, 240, 0.18); }
+}
 
 .entries-head {
   display: flex;
@@ -588,6 +628,7 @@ button { color: inherit; }
   .day-cell { min-height: 58px; padding-top: 6px; }
   .day-num { width: 28px; height: 28px; font-size: 13px; }
   .marker { font-size: 9px; padding: 2px 4px; }
+  .legend { gap: 6px 12px; }
   .summary-grid { grid-template-columns: 1fr 1fr; }
   .profile-stats { grid-template-columns: 1fr 1fr 1fr; }
 }
@@ -603,6 +644,10 @@ button { color: inherit; }
   .profile-stats { grid-template-columns: 1fr; }
   .auth-actions { flex-direction: column; }
 }
+@media (max-width: 400px) {
+  .fab { right: 14px; width: 54px; height: 54px; }
+}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
+  .entry-form.flash { animation: none !important; }
 }

@@ -72,6 +72,11 @@ html[data-theme="dark"] .tab-btn.active {
 html[data-theme="dark"] .nav-btn { background: var(--card); border-color: var(--line); }
 html[data-theme="dark"] .nav-btn:active { background: #232d3b; }
 
+html[data-theme="dark"] .fab {
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.55);
+}
+html[data-theme="dark"] .fab:focus-visible { outline-color: #2f4a75; }
+
 html[data-theme="dark"] .day-cell:hover { background: #202938; }
 html[data-theme="dark"] .day-cell.today .day-num { background: #1e3350; color: #7db3f5; }
 html[data-theme="dark"] .day-cell.selected { background: #1c2940; border-color: #2f4564; }
