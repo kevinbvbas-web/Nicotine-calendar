@@ -466,6 +466,7 @@
   function bindSwipes() {
     let startX = null, startY = null, startTarget = null, axis = null;
     const THRESHOLD = 70; // длина свапа, после которой вкладка сменится
+    let dragBase = 0;     // базовое смещение ленты в px (считается один раз на жест)
 
     document.addEventListener('touchstart', (e) => {
       if (!state.settings.swipesEnabled) { startX = null; return; }
@@ -476,16 +477,21 @@
       startX = t.clientX; startY = t.clientY;
       startTarget = e.target;
       axis = null;
+      // База в чистых пикселях: transform без calc() идёт по GPU-композитору,
+      // это заметно плавнее при быстром пальце
+      const idx = TAB_ORDER.indexOf(state.tab);
+      const w = (document.querySelector('.carousel') || {}).clientWidth || 0;
+      dragBase = -idx * (w + CAROUSEL_GAP);
     }, { passive: true });
 
-    let rafId = null, pendingDx = null, pendingIdx = 0;
+    let rafId = null, pendingDx = null;
     const applyDrag = () => {
       rafId = null;
       if (pendingDx === null) return;
       const track = $('carouselTrack');
       if (!track) return;
       track.classList.add('dragging');
-      track.style.transform = 'translateX(calc(' + (-pendingIdx * 100) + '% + ' + (pendingDx - pendingIdx * CAROUSEL_GAP) + 'px))';
+      track.style.transform = 'translateX(' + (dragBase + pendingDx) + 'px)';
       pendingDx = null;
     };
 
@@ -509,7 +515,7 @@
       // За краем списка лента двигается вполсилы (resistance)
       const eff = canGo ? dx : (dx > 0 ? Math.max(0, dx * 0.35) : Math.min(0, dx * 0.35));
       // Обновляем не чаще одного раза на кадр — без очереди событий между кадрами
-      pendingDx = eff; pendingIdx = idx;
+      pendingDx = eff;
       if (rafId === null) rafId = requestAnimationFrame(applyDrag);
     }, { passive: false });
 
