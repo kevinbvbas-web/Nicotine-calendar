@@ -154,7 +154,12 @@ button { color: inherit; }
 .carousel-track > .tab-panel {
   flex: 0 0 100%;
   min-width: 100%;
+  /* Зазор между соседними экранами карусели (шаг в translateX учтён в app.js) */
+  margin-right: 16px;
 }
+/* Отключение анимаций из настроек профиля */
+html.no-anim .tab-indicator,
+html.no-anim .carousel-track { transition: none !important; }
 .card {
   background: var(--card);
   border: 1px solid rgba(229, 235, 242, 0.8);

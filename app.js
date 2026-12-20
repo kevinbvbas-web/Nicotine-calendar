@@ -201,12 +201,15 @@
       return {
         tracked: tracked.length ? tracked : DEFAULT_TRACKED.slice(),
         packPrice: Number.isFinite(price) && price > 0 ? price : null,
+        animEnabled: parsed.animEnabled !== false,
+        swipesEnabled: parsed.swipesEnabled !== false,
+        barDragEnabled: parsed.barDragEnabled !== false,
         checkinEnabled: parsed.checkinEnabled === true,
         checkinTime: typeof parsed.checkinTime === 'string' && /^\d{2}:\d{2}$/.test(parsed.checkinTime) ? parsed.checkinTime : '21:00',
         lastCheckin: typeof parsed.lastCheckin === 'string' ? parsed.lastCheckin : null
       };
     } catch {
-      return { tracked: DEFAULT_TRACKED.slice(), packPrice: null, checkinEnabled: false, checkinTime: '21:00', lastCheckin: null };
+      return { tracked: DEFAULT_TRACKED.slice(), packPrice: null, animEnabled: true, swipesEnabled: true, barDragEnabled: true, checkinEnabled: false, checkinTime: '21:00', lastCheckin: null };
     }
   }
   function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(state.settings)); }
@@ -263,6 +266,7 @@
     renderProfile();
     refreshThemeControls();
     positionTabIndicator();
+    document.documentElement.classList.toggle('no-anim', !state.settings.animEnabled);
     renderCharts(); // панель графиков видна в карусели — рисуем сразу для превью при свайпе
     window.addEventListener('resize', debounce(() => { positionTabIndicator(); moveCarousel(TAB_ORDER.indexOf(state.tab)); renderCharts(); }, 120));
     registerServiceWorker();
@@ -395,6 +399,7 @@
     });
 
     bar.addEventListener('touchstart', (e) => {
+      if (!state.settings.barDragEnabled) { startX = null; return; }
       if (e.touches.length !== 1) { startX = null; return; }
       startX = e.touches[0].clientX;
       const ir = ind.getBoundingClientRect(), br = bar.getBoundingClientRect();
@@ -445,11 +450,13 @@
   // ---- Карусель: лента трёх экранов ----
   const TAB_ORDER = ['calendar', 'charts', 'profile'];
 
+  const CAROUSEL_GAP = 16; // px, зазор между панелями (синхронно с styles.css)
+
   function moveCarousel(idx) {
     const track = $('carouselTrack');
     if (!track) return;
     track.classList.remove('dragging');
-    track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+    track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + (-idx * CAROUSEL_GAP) + 'px))';
   }
 
   // ---- Swipe: перелистывание вкладок календарь → графики → профиль ----
@@ -461,6 +468,7 @@
     const THRESHOLD = 70; // длина свапа, после которой вкладка сменится
 
     document.addEventListener('touchstart', (e) => {
+      if (!state.settings.swipesEnabled) { startX = null; return; }
       // Жест в нижнем баре — это перетаскивание пилюли, не свап карусели
       if (e.target.closest('.tabs')) { startX = null; return; }
       if (e.touches.length !== 1) { startX = null; return; }
@@ -489,7 +497,7 @@
       const track = $('carouselTrack');
       if (track) {
         track.classList.add('dragging');
-        track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + eff + 'px))';
+        track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + (eff - idx * CAROUSEL_GAP) + 'px))';
       }
     }, { passive: true });
 
@@ -1324,6 +1332,23 @@
         setMsg('settingsMessage', state.settings.packPrice ? 'Цена сохранена.' : 'Цена сброшена.', 'success');
       });
     }
+    // Настройки интерфейса: анимации, свайпы, перетаскивание бара
+    const uiToggles = [
+      { id: 'animEnabled', key: 'animEnabled', apply: () => document.documentElement.classList.toggle('no-anim', !state.settings.animEnabled) },
+      { id: 'swipesEnabled', key: 'swipesEnabled' },
+      { id: 'barDragEnabled', key: 'barDragEnabled' }
+    ];
+    uiToggles.forEach(({ id, key, apply }) => {
+      const el = $(id);
+      if (!el) return;
+      el.checked = state.settings[key] !== false;
+      el.addEventListener('change', () => {
+        state.settings[key] = el.checked;
+        saveSettings();
+        if (apply) apply();
+        setMsg('uiSettingsMessage', el.checked ? 'Включено.' : 'Выключено.', 'success');
+      });
+    });
     // Вечерний чек-ин: выключатель и время
     const checkinEnabled = $('checkinEnabled');
     const checkinTime = $('checkinTime');
