@@ -247,6 +247,7 @@
 
   function init() {
     bindTabs();
+    bindSwipes();
     bindCalendar();
     bindEntries();
     bindCharts();
@@ -261,8 +262,9 @@
     render();
     renderProfile();
     refreshThemeControls();
+    positionTabIndicator();
 
-    window.addEventListener('resize', debounce(() => { if (state.tab === 'charts') renderCharts(); }, 120));
+    window.addEventListener('resize', debounce(() => { positionTabIndicator(); if (state.tab === 'charts') renderCharts(); }, 120));
     registerServiceWorker();
   }
 
@@ -364,11 +366,21 @@
   }
 
   // ---- Tabs ----
+  // «Пилюля»-подсветка активной вкладки: плавно переезжает между кнопками.
+  function positionTabIndicator() {
+    const ind = $('tabIndicator');
+    const active = document.querySelector('.tab-btn.active');
+    if (!ind || !active) return;
+    ind.style.width = active.offsetWidth + 'px';
+    ind.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  }
+
   function bindTabs() {
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
         state.tab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+        positionTabIndicator();
         document.querySelectorAll('.tab-panel').forEach((p) => {
           const active = p.id === `tab-${state.tab}`;
           p.classList.toggle('active', active);
@@ -378,6 +390,38 @@
         if (state.tab === 'profile') renderProfile();
       });
     });
+  }
+
+  // ---- Swipe: перелистывание вкладок календарь → графики → профиль ----
+  function bindSwipes() {
+    const order = ['calendar', 'charts', 'profile'];
+    let startX = null, startY = null, startTarget = null;
+    const THRESHOLD = 60;   // минимальная длина свапа, px
+    const MAX_Y = 45;       // вертикальный сдвиг, при котором это ещё свап, а не скролл
+
+    document.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { startX = null; return; }
+      const t = e.touches[0];
+      startX = t.clientX; startY = t.clientY;
+      startTarget = e.target;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const t = e.changedTouches[0];
+      const dx = t.clientX - startX;
+      const dy = t.clientY - startY;
+      startX = startY = null;
+      if (Math.abs(dx) < THRESHOLD || Math.abs(dy) > MAX_Y) return;
+      // Не перехватываем жесты внутри полей ввода (там свап двигает курсор)
+      if (startTarget && startTarget.closest('input, textarea, select')) return;
+      const idx = order.indexOf(state.tab);
+      if (idx === -1) return;
+      const next = dx < 0 ? idx + 1 : idx - 1; // свап влево — следующая, вправо — предыдущая
+      if (next < 0 || next >= order.length) return;
+      const btn = document.querySelector(`.tab-btn[data-tab="${order[next]}"]`);
+      if (btn) btn.click();
+    }, { passive: true });
   }
 
   // ---- Calendar ----
