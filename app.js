@@ -730,6 +730,23 @@
     return { type, time, amount, note };
   }
 
+  // Короткое зелёное подтверждение над нижним баром
+  let toastTimer = null;
+  function showToast(text) {
+    const t = $('toast');
+    if (!t) return;
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  // Прокрутка списка записей к последней добавленной (она отсортирована последней)
+  function scrollToListEnd() {
+    const last = entriesList.lastElementChild;
+    if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
   function saveEntry() {
     const form = readForm();
     if (!form) return;
@@ -748,6 +765,8 @@
 
       cancelEdit(true);
       render();
+      showToast('Изменения сохранены');
+      scrollToListEnd();
       return;
     }
 
@@ -758,6 +777,8 @@
     amountInput.value = '1';
     timeInput.value = currentTime();
     render();
+    showToast('Добавлено: ' + TYPE_META[form.type].label);
+    scrollToListEnd();
   }
 
   function startEdit(id) {

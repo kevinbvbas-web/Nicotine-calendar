@@ -745,6 +745,31 @@ html[data-theme="dark"] .heat-bar { background: linear-gradient(180deg, #ff8f72,
 /* ===== Цена пачки ===== */
 .price-field { margin-top: 14px; }
 
+/* ===== Тост-подтверждение добавления записи ===== */
+.toast {
+  position: fixed;
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translate(-50%, 16px);
+  max-width: min(90%, 340px);
+  padding: 12px 18px;
+  border-radius: 999px;
+  background: #1b9e63;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  box-shadow: 0 8px 22px rgba(27, 158, 99, 0.4);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s, transform 0.25s;
+  z-index: 950;
+  text-align: center;
+}
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
 /* ===== SVG-пиктограммы продуктов (кальян, сигара) ===== */
 .pill-icon svg {
   width: 17px;
