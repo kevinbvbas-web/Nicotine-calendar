@@ -499,9 +499,13 @@
       if (startX === null) return;
       const t = e.touches[0];
       const dx = t.clientX - startX, dy = t.clientY - startY;
-      // Ловим ось жеста один раз: горизонталь — карусель, вертикаль — скролл
-      if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
-        axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      // Ловим ось жеста один раз. Порог строгий и с запасом по горизонтали:
+      // иначе быстрый вертикальный свайп с лёгким наклоном пальца ложно
+      // распознаётся как карусель и пружинит скролл обратно.
+      if (!axis && Math.abs(dx) > 18 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        axis = 'x';
+      } else if (!axis && Math.abs(dy) > 18) {
+        axis = 'y';
       }
       if (axis !== 'x') return;
       // Не перехватываем жесты внутри полей ввода (там свап двигает курсор)

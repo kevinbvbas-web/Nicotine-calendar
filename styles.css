@@ -814,11 +814,11 @@ html[data-theme="dark"] .heat-bar { background: linear-gradient(180deg, #ff8f72,
     border-left: 0;
     border-right: 0;
     border-bottom: 0;
-    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    padding: 4px 8px calc(4px + env(safe-area-inset-bottom));
     background: rgba(255,255,255,0.92);
     box-shadow: 0 -6px 20px rgba(24,34,48,0.08);
   }
-  .tab-btn { padding: 12px; font-size: 15px; }
+  .tab-btn { padding: 9px 12px; font-size: 14px; }
   /* Запас под фиксированную панель — внутри скроллящихся панелей,
      чтобы между контентом и баром не было мёртвой зоны */
   .app { padding-bottom: 0; }
