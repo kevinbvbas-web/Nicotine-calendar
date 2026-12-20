@@ -1,6 +1,6 @@
 /* Service worker: офлайн-режим для Никотинового календаря.
    Стратегия stale-while-revalidate: мгновенно отдаем кэш, в фоне обновляем. */
-const CACHE = 'nicotine-calendar-v11';
+const CACHE = 'nicotine-calendar-v12';
 // Файлы кода и стилей: сначала сеть, при офлайне — кэш.
 // Иначе после обновления приложения браузер один сеанс показывает устаревший JS.
 const NETWORK_FIRST = ['./app.js', './styles.css', './manifest.webmanifest'];
