@@ -924,6 +924,10 @@
     renderInsights();
     renderHeatmap();
     $('chartNote').textContent = chartNoteText(state.chartRange);
+    const nicNote = $('nicotineChartNote');
+    if (nicNote) nicNote.textContent =
+      'Суммарный никотин по всем продуктам за выбранный выше период. Для справки: одна сигарета ≈ ' +
+      NICOTINE_MG_PER_UNIT.cigarette + ' мг никотина — все значения приводятся к этой шкале.';
   }
 
   // Суммарный никотин (мг) по всем отображаемым продуктам для каждой точки графика.
