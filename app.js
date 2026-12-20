@@ -1061,9 +1061,14 @@
   }
 
   function drawBarChart(canvas, chartData, series, chartCtx) {
+    // Обработчик тапов привязан один раз и читает геометрию отсюда —
+    // всегда актуальную, а не из замыкания первой отрисовки
+    canvas._chartCtx = chartCtx;
     const ctx = canvas.getContext('2d');
     const dpr = window.devicePixelRatio || 1;
-    const cssW = canvas.clientWidth || canvas.parentElement.clientWidth || 300;
+    // Ширину берём из контейнера: после фиксации style.width у канваса
+    // clientWidth всегда возвращает старую ширину и график перестаёт расти
+    const cssW = canvas.parentElement.clientWidth || canvas.clientWidth || 300;
     const cssH = 260;
     canvas.width = Math.floor(cssW * dpr);
     canvas.height = Math.floor(cssH * dpr);
@@ -1144,10 +1149,24 @@
     canvas.dataset.clickBound = '1';
     const tip = ensureChartTooltip();
     let shownRegion = null; // индекс региона, для которого сейчас показана подсказка
+    let tipHideTimer = null;
     canvas.addEventListener('click', (e) => {
       const rect = canvas.getBoundingClientRect();
       const x = e.clientX - rect.left;
-      const region = (chartCtx.hitRegions || []).find(r => x >= r.x && x < r.x + r.w);
+      const cc = canvas._chartCtx || chartCtx;
+      const regions = cc.hitRegions || [];
+      let region = regions.find(r => x >= r.x && x < r.x + r.w);
+      // Тап в пустой слот: если слева/справа вплотную есть день с записями,
+      // показываем его — пальцем сложно попасть в узкий слот мимо столбика.
+      if (region && !region.bars.some(b => b.value > 0)) {
+        const neighbours = regions.filter(r => r.i === region.i - 1 || r.i === region.i + 1)
+          .filter(r => r.bars.some(b => b.value > 0));
+        if (neighbours.length) {
+          neighbours.sort((a, b) => Math.abs(a.x + a.w / 2 - x) - Math.abs(b.x + b.w / 2 - x));
+          const best = neighbours[0];
+          if (Math.abs(best.x + best.w / 2 - x) <= best.w) region = best;
+        }
+      }
       // Повторный тап по тому же столбику — просто закрываем подсказку
       if (region && shownRegion === region.i && !tip.hidden) {
         tip.hidden = true;
@@ -1155,9 +1174,9 @@
         return;
       }
       shownRegion = region ? region.i : null;
-      if (!region || !chartCtx.lastChart) { tip.hidden = true; return; }
+      if (!region || !cc.lastChart) { tip.hidden = true; return; }
       const rows = region.bars.filter(b => b.value > 0);
-      const title = chartCtx.lastChart.fullLabels[region.i] || '';
+      const title = cc.lastChart.fullLabels[region.i] || '';
       if (!rows.length) {
         tip.innerHTML = `<div class="tip-title">${escapeHtml(title)}</div><div class="tip-row"><span class="tip-name">Нет записей</span></div>`;
       } else {
@@ -1166,6 +1185,9 @@
         ).join('');
       }
       tip.hidden = false;
+      // Подсказка не должна висеть вечно — сама скрывается через 4 секунды
+      clearTimeout(tipHideTimer);
+      tipHideTimer = setTimeout(() => { tip.hidden = true; shownRegion = null; }, 4000);
       const tipW = tip.offsetWidth || 180;
       const cssW = canvas.clientWidth || 300;
       const left = clamp(x + 12, 8, Math.max(8, cssW - tipW - 8));
