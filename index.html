@@ -32,19 +32,6 @@
 </head>
 <body>
   <div class="app">
-    <header class="hero">
-      <div>
-        <p class="eyebrow">Трекер привычки</p>
-        <h1>Никотиновый календарь</h1>
-        <p class="subtitle">Отмечайте сигареты, спрей и другие продукты, чтобы видеть реальную картину по дням. Данные хранятся только на вашем устройстве.</p>
-      </div>
-      <div class="hero-actions">
-        <div class="sync-badge" id="syncBadge" title="Режим хранения">Локально</div>
-        <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему">🌙</button>
-        <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
-      </div>
-    </header>
-
     <nav class="tabs" aria-label="Разделы">
       <span class="tab-indicator" id="tabIndicator" aria-hidden="true"></span>
       <button class="tab-btn active" data-tab="calendar" type="button">Календарь</button>
@@ -56,6 +43,18 @@
       <div class="carousel">
         <div class="carousel-track" id="carouselTrack">
       <section class="tab-panel active" id="tab-calendar">
+        <header class="hero">
+          <div>
+            <p class="eyebrow">Трекер привычки</p>
+            <h1>Никотиновый календарь</h1>
+            <p class="subtitle">Отмечайте сигареты, спрей и другие продукты, чтобы видеть реальную картину по дням. Данные хранятся только на вашем устройстве.</p>
+          </div>
+          <div class="hero-actions">
+            <div class="sync-badge" id="syncBadge" title="Режим хранения">Локально</div>
+            <button class="theme-btn" id="themeBtn" type="button" aria-label="Переключить тему">🌙</button>
+            <button class="today-btn" id="todayBtn" type="button">Сегодня</button>
+          </div>
+        </header>
         <section class="stats" aria-label="Статистика">
           <article class="stat-card">
             <span class="stat-label">За выбранный день</span>
@@ -327,6 +326,6 @@
     </svg>
   </button>
 
-  <script src="app.js?v=22"></script>
+  <script src="app.js?v=24"></script>
 </body>
 </html>
