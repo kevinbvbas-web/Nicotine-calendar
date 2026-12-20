@@ -263,8 +263,8 @@
     renderProfile();
     refreshThemeControls();
     positionTabIndicator();
-
-    window.addEventListener('resize', debounce(() => { positionTabIndicator(); if (state.tab === 'charts') renderCharts(); }, 120));
+    renderCharts(); // панель графиков видна в карусели — рисуем сразу для превью при свайпе
+    window.addEventListener('resize', debounce(() => { positionTabIndicator(); moveCarousel(TAB_ORDER.indexOf(state.tab)); renderCharts(); }, 120));
     registerServiceWorker();
   }
 
@@ -432,48 +432,36 @@
     const order = ['calendar', 'charts', 'profile'];
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        // Анимация смены экрана: панель въезжает со стороны, куда «поехала» пилюля
-        const prevIdx = order.indexOf(state.tab);
-        const nextIdx = order.indexOf(btn.dataset.tab);
-        const dirClass = nextIdx > prevIdx ? 'slide-in-right' : nextIdx < prevIdx ? 'slide-in-left' : null;
         state.tab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         positionTabIndicator();
-        document.querySelectorAll('.tab-panel').forEach((p) => {
-          const active = p.id === `tab-${state.tab}`;
-          p.classList.toggle('active', active);
-          p.hidden = !active;
-          if (active && dirClass) {
-            p.classList.remove('slide-in-right', 'slide-in-left');
-            void p.offsetWidth; // перезапуск анимации при повторном входе в ту же панель
-            p.classList.add(dirClass);
-          } else {
-            p.classList.remove('slide-in-right', 'slide-in-left');
-          }
-        });
+        moveCarousel(order.indexOf(state.tab));
         if (state.tab === 'charts') renderCharts();
         if (state.tab === 'profile') renderProfile();
       });
     });
   }
 
-  // ---- Swipe: перелистывание вкладок календарь → графики → профиль ----
-  // Экран следует за пальцем; довёл — вкладка сменилась, вернул — панель
-  // отпружинила назад. На крайних вкладках — «сопротивление» (двигается вполсилы).
-  function bindSwipes() {
-    const order = ['calendar', 'charts', 'profile'];
-    const THRESHOLD = 70;   // длина свапа, после которой вкладка сменится
-    let startX = null, startY = null, startTarget = null, axis = null;
+  // ---- Карусель: лента трёх экранов ----
+  const TAB_ORDER = ['calendar', 'charts', 'profile'];
 
-    const activePanel = () => document.getElementById('tab-' + state.tab);
-    const springBack = (el) => {
-      el.style.transition = 'transform .25s cubic-bezier(0.33, 1, 0.68, 1)';
-      el.style.transform = '';
-      setTimeout(() => { el.style.transition = ''; }, 260);
-    };
+  function moveCarousel(idx) {
+    const track = $('carouselTrack');
+    if (!track) return;
+    track.classList.remove('dragging');
+    track.style.transform = 'translateX(' + (-idx * 100) + '%)';
+  }
+
+  // ---- Swipe: перелистывание вкладок календарь → графики → профиль ----
+  // Лента карусели следует за пальцем 1:1 — соседний экран виден во время
+  // жеста. Довёл — вкладка сменилась, вернул — лента отпружинила назад.
+  // На крайних вкладках — «сопротивление» (двигается вполсилы).
+  function bindSwipes() {
+    let startX = null, startY = null, startTarget = null, axis = null;
+    const THRESHOLD = 70; // длина свапа, после которой вкладка сменится
 
     document.addEventListener('touchstart', (e) => {
-      // Жест в нижнем баре — это перетаскивание пилюли, не свап экрана
+      // Жест в нижнем баре — это перетаскивание пилюли, не свап карусели
       if (e.target.closest('.tabs')) { startX = null; return; }
       if (e.touches.length !== 1) { startX = null; return; }
       const t = e.touches[0];
@@ -486,22 +474,22 @@
       if (startX === null) return;
       const t = e.touches[0];
       const dx = t.clientX - startX, dy = t.clientY - startY;
-      // Ловим ось жеста один раз: горизонталь — свап, вертикаль — скролл
+      // Ловим ось жеста один раз: горизонталь — карусель, вертикаль — скролл
       if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
         axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
       }
       if (axis !== 'x') return;
       // Не перехватываем жесты внутри полей ввода (там свап двигает курсор)
       if (startTarget && startTarget.closest('input, textarea, select')) return;
-      const idx = order.indexOf(state.tab);
+      const idx = TAB_ORDER.indexOf(state.tab);
       if (idx === -1) return;
-      const canGo = dx < 0 ? idx < order.length - 1 : idx > 0;
-      // За краем списка панель двигается вполсилы (resistance)
+      const canGo = dx < 0 ? idx < TAB_ORDER.length - 1 : idx > 0;
+      // За краем списка лента двигается вполсилы (resistance)
       const eff = canGo ? dx : (dx > 0 ? Math.max(0, dx * 0.35) : Math.min(0, dx * 0.35));
-      const el = activePanel();
-      if (el) {
-        el.style.transition = 'none';
-        el.style.transform = 'translateX(' + eff + 'px)';
+      const track = $('carouselTrack');
+      if (track) {
+        track.classList.add('dragging');
+        track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + eff + 'px))';
       }
     }, { passive: true });
 
@@ -512,28 +500,21 @@
       const wasHorizontal = axis === 'x';
       const target = startTarget;
       startX = startY = null; axis = null; startTarget = null;
-      const el = activePanel();
       if (!wasHorizontal) return;
-      if (target && target.closest('input, textarea, select')) { if (el) springBack(el); return; }
-      const idx = order.indexOf(state.tab);
-      if (idx === -1) { if (el) springBack(el); return; }
+      if (target && target.closest('input, textarea, select')) { moveCarousel(TAB_ORDER.indexOf(state.tab)); return; }
+      const idx = TAB_ORDER.indexOf(state.tab);
+      if (idx === -1) { moveCarousel(idx); return; }
 
       if (Math.abs(dx) >= THRESHOLD) {
         const next = dx < 0 ? idx + 1 : idx - 1; // влево — следующая, вправо — предыдущая
-        if (next >= 0 && next < order.length) {
-          // Доезжаем за экран и сменяем вкладку (въезд новой панели анимируется как обычно)
-          if (el) {
-            el.style.transition = 'transform .18s ease-in';
-            el.style.transform = 'translateX(' + (dx < 0 ? -160 : 160) + 'px)';
-            setTimeout(() => springBack(el), 190);
-          }
-          const btn = document.querySelector(`.tab-btn[data-tab="${order[next]}"]`);
-          if (btn) btn.click();
+        if (next >= 0 && next < TAB_ORDER.length) {
+          const btn = document.querySelector(`.tab-btn[data-tab="${TAB_ORDER[next]}"]`);
+          if (btn) btn.click(); // лента докатывается через moveCarousel + анимации
           return;
         }
       }
-      // Недоведённый или краевой свап — панель возвращается на место
-      if (el) springBack(el);
+      // Недоведённый или краевой свап — лента возвращается на место
+      moveCarousel(idx);
     }, { passive: true });
   }
 

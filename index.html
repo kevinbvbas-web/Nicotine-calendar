@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=7">
+  <link rel="stylesheet" href="styles.css?v=8">
   <link rel="stylesheet" href="theme.css?v=6">
 </head>
 <body>
@@ -53,6 +53,8 @@
     </nav>
 
     <main>
+      <div class="carousel">
+        <div class="carousel-track" id="carouselTrack">
       <section class="tab-panel active" id="tab-calendar">
         <section class="stats" aria-label="Статистика">
           <article class="stat-card">
@@ -133,7 +135,7 @@
         </section>
       </section>
 
-      <section class="tab-panel" id="tab-charts" hidden>
+      <section class="tab-panel" id="tab-charts">
         <section class="card chart-card">
           <div class="card-head chart-head">
             <div>
@@ -204,7 +206,7 @@
         </section>
       </section>
 
-      <section class="tab-panel" id="tab-profile" hidden>
+      <section class="tab-panel" id="tab-profile">
         <section class="card profile-card">
           <div class="card-head">
             <div>
@@ -258,6 +260,8 @@
           <p class="auth-message" id="dataMessage" aria-live="polite"></p>
         </section>
       </section>
+        </div>
+      </div>
     </main>
 
     <footer class="footer">
@@ -295,6 +299,6 @@
     </svg>
   </button>
 
-  <script src="app.js?v=17"></script>
+  <script src="app.js?v=19"></script>
 </body>
 </html>

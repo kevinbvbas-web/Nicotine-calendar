@@ -129,21 +129,24 @@ button { color: inherit; }
   border-radius: 10px;
   background: #fff;
   box-shadow: 0 2px 8px rgba(24,34,48,0.06);
-  transition: transform 0.28s cubic-bezier(0.33, 1, 0.68, 1), width 0.28s cubic-bezier(0.33, 1, 0.68, 1);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), width 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   pointer-events: none;
   z-index: 0;
 }
 .tab-panel[hidden] { display: none !important; }
-/* Анимация смены вкладок: панель въезжает со стороны свайпа */
-.tab-panel.slide-in-right { animation: slide-in-right 0.26s cubic-bezier(0.33, 1, 0.68, 1); }
-.tab-panel.slide-in-left { animation: slide-in-left 0.26s cubic-bezier(0.33, 1, 0.68, 1); }
-@keyframes slide-in-right {
-  from { opacity: 0.35; transform: translateX(56px); }
-  to { opacity: 1; transform: translateX(0); }
+/* ===== Карусель вкладок: три экрана в горизонтальной ленте ===== */
+.carousel { overflow: hidden; }
+.carousel-track {
+  display: flex;
+  align-items: flex-start;
+  /* transform управляется из app.js (translateX), анимация — плавный докат */
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
-@keyframes slide-in-left {
-  from { opacity: 0.35; transform: translateX(-56px); }
-  to { opacity: 1; transform: translateX(0); }
+.carousel-track.dragging { transition: none; }
+.carousel-track > .tab-panel {
+  flex: 0 0 100%;
+  min-width: 100%;
 }
 .card {
   background: var(--card);
@@ -819,5 +822,6 @@ html[data-theme="dark"] .tab-indicator { background: #2b3545; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
   .tab-indicator { transition: none !important; }
-  .entry-form.flash, .tab-panel.slide-in-right, .tab-panel.slide-in-left { animation: none !important; }
+  .entry-form.flash { animation: none !important; }
+  .tab-indicator, .carousel-track { transition: none !important; }
 }
