@@ -741,10 +741,20 @@
     toastTimer = setTimeout(() => t.classList.remove('show'), 1600);
   }
 
-  // Прокрутка списка записей к последней добавленной (она отсортирована последней)
+  // Прокрутка списка записей к последней добавленной (она отсортирована последней).
+  // Докручиваем так, чтобы запись встала ПОД нижний бар, а не под ним —
+  // поэтому scrollIntoView с block:'nearest' тут недостаточно.
   function scrollToListEnd() {
     const last = entriesList.lastElementChild;
-    if (last) last.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    const panel = document.getElementById('tab-' + state.tab);
+    if (!last || !panel) return;
+    const reserve = 90; // высота нижнего бара + небольшой отступ
+    const pr = panel.getBoundingClientRect();
+    const lr = last.getBoundingClientRect();
+    const delta = lr.bottom - (pr.bottom - reserve);
+    if (delta > 0) {
+      panel.scrollTo({ top: panel.scrollTop + delta, behavior: 'smooth' });
+    }
   }
 
   function saveEntry() {
