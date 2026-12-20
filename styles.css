@@ -819,8 +819,10 @@ html[data-theme="dark"] .heat-bar { background: linear-gradient(180deg, #ff8f72,
     box-shadow: 0 -6px 20px rgba(24,34,48,0.08);
   }
   .tab-btn { padding: 12px; font-size: 15px; }
-  /* Место под фиксированную панель */
-  .app { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* Запас под фиксированную панель — внутри скроллящихся панелей,
+     чтобы между контентом и баром не было мёртвой зоны */
+  .app { padding-bottom: 0; }
+  .carousel-track > .tab-panel { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
   .fab { bottom: calc(80px + env(safe-area-inset-bottom)); }
 }
 html[data-theme="dark"] .tabs {
