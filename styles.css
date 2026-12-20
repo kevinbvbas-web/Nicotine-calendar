@@ -16,7 +16,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html {
+  -webkit-text-size-adjust: 100%;
+  overflow-x: hidden;
+}
 body {
   margin: 0;
   font-family: "Manrope", system-ui, -apple-system, sans-serif;
@@ -25,6 +28,10 @@ body {
     radial-gradient(1200px 500px at 50% -100px, #dfeeff 0%, transparent 65%),
     linear-gradient(180deg, var(--bg-accent) 0%, var(--bg) 220px);
   min-height: 100vh;
+  /* Горизонталь принадлежит карусели вкладок: браузер не должен панорамировать
+     страницу (свайп «назад», «резина») при свайпе по контенту */
+  touch-action: pan-y;
+  overscroll-behavior-x: none;
 }
 button, input { font: inherit; }
 button { color: inherit; }
