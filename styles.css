@@ -134,6 +134,17 @@ button { color: inherit; }
   z-index: 0;
 }
 .tab-panel[hidden] { display: none !important; }
+/* Анимация смены вкладок: панель въезжает со стороны свайпа */
+.tab-panel.slide-in-right { animation: slide-in-right 0.26s cubic-bezier(0.33, 1, 0.68, 1); }
+.tab-panel.slide-in-left { animation: slide-in-left 0.26s cubic-bezier(0.33, 1, 0.68, 1); }
+@keyframes slide-in-right {
+  from { opacity: 0.35; transform: translateX(56px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slide-in-left {
+  from { opacity: 0.35; transform: translateX(-56px); }
+  to { opacity: 1; transform: translateX(0); }
+}
 .card {
   background: var(--card);
   border: 1px solid rgba(229, 235, 242, 0.8);
@@ -807,5 +818,6 @@ html[data-theme="dark"] .tab-indicator { background: #2b3545; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; }
-  .entry-form.flash { animation: none !important; }
+  .tab-indicator { transition: none !important; }
+  .entry-form.flash, .tab-panel.slide-in-right, .tab-panel.slide-in-left { animation: none !important; }
 }

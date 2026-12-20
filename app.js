@@ -375,9 +375,67 @@
     ind.style.transform = 'translateX(' + active.offsetLeft + 'px)';
   }
 
+  // Перетаскивание пилюли по бару: схватил — едет за пальцем, отпустил
+  // над вкладкой — вкладка открывается (с обычными анимациями).
+  function bindTabBarDrag() {
+    const bar = document.querySelector('.tabs');
+    const ind = $('tabIndicator');
+    if (!bar || !ind) return;
+    const btns = [...bar.querySelectorAll('.tab-btn')];
+    let startX = null, pillStartLeft = 0;
+
+    const pillCenterX = () => {
+      const ir = ind.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      return ir.left + ir.width / 2 - br.left;
+    };
+    const btnUnder = (centerX) => btns.find((b) => {
+      const r = b.getBoundingClientRect();
+      const left = r.left - bar.getBoundingClientRect().left;
+      return centerX >= left && centerX <= left + r.width;
+    });
+
+    bar.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) { startX = null; return; }
+      startX = e.touches[0].clientX;
+      const ir = ind.getBoundingClientRect(), br = bar.getBoundingClientRect();
+      pillStartLeft = ir.left - br.left;
+    }, { passive: true });
+
+    bar.addEventListener('touchmove', (e) => {
+      if (startX === null) return;
+      const dx = e.touches[0].clientX - startX;
+      if (Math.abs(dx) < 10) return; // лёгкое касание — это просто тап по вкладке
+      ind.style.transition = 'none';
+      const br = bar.getBoundingClientRect();
+      const minX = btns[0].offsetLeft;
+      const maxX = btns[btns.length - 1].offsetLeft;
+      const target = Math.min(maxX, Math.max(minX, pillStartLeft + dx));
+      ind.style.transform = 'translateX(' + target + 'px)';
+    }, { passive: true });
+
+    bar.addEventListener('touchend', (e) => {
+      if (startX === null) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const moved = Math.abs(dx) >= 10;
+      startX = null;
+      if (!moved) return; // обычный тап отработает нативный click
+      ind.style.transition = '';
+      const t = btnUnder(pillCenterX());
+      const current = bar.querySelector('.tab-btn.active');
+      if (t && t !== current) t.click();      // смена вкладки + анимация пилюли и панели
+      else positionTabIndicator();            // вернули на место — пружина назад
+    }, { passive: true });
+  }
+
   function bindTabs() {
+    bindTabBarDrag();
+    const order = ['calendar', 'charts', 'profile'];
     document.querySelectorAll('.tab-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
+        // Анимация смены экрана: панель въезжает со стороны, куда «поехала» пилюля
+        const prevIdx = order.indexOf(state.tab);
+        const nextIdx = order.indexOf(btn.dataset.tab);
+        const dirClass = nextIdx > prevIdx ? 'slide-in-right' : nextIdx < prevIdx ? 'slide-in-left' : null;
         state.tab = btn.dataset.tab;
         document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
         positionTabIndicator();
@@ -385,6 +443,13 @@
           const active = p.id === `tab-${state.tab}`;
           p.classList.toggle('active', active);
           p.hidden = !active;
+          if (active && dirClass) {
+            p.classList.remove('slide-in-right', 'slide-in-left');
+            void p.offsetWidth; // перезапуск анимации при повторном входе в ту же панель
+            p.classList.add(dirClass);
+          } else {
+            p.classList.remove('slide-in-right', 'slide-in-left');
+          }
         });
         if (state.tab === 'charts') renderCharts();
         if (state.tab === 'profile') renderProfile();
@@ -393,34 +458,82 @@
   }
 
   // ---- Swipe: перелистывание вкладок календарь → графики → профиль ----
+  // Экран следует за пальцем; довёл — вкладка сменилась, вернул — панель
+  // отпружинила назад. На крайних вкладках — «сопротивление» (двигается вполсилы).
   function bindSwipes() {
     const order = ['calendar', 'charts', 'profile'];
-    let startX = null, startY = null, startTarget = null;
-    const THRESHOLD = 60;   // минимальная длина свапа, px
-    const MAX_Y = 45;       // вертикальный сдвиг, при котором это ещё свап, а не скролл
+    const THRESHOLD = 70;   // длина свапа, после которой вкладка сменится
+    let startX = null, startY = null, startTarget = null, axis = null;
+
+    const activePanel = () => document.getElementById('tab-' + state.tab);
+    const springBack = (el) => {
+      el.style.transition = 'transform .25s cubic-bezier(0.33, 1, 0.68, 1)';
+      el.style.transform = '';
+      setTimeout(() => { el.style.transition = ''; }, 260);
+    };
 
     document.addEventListener('touchstart', (e) => {
+      // Жест в нижнем баре — это перетаскивание пилюли, не свап экрана
+      if (e.target.closest('.tabs')) { startX = null; return; }
       if (e.touches.length !== 1) { startX = null; return; }
       const t = e.touches[0];
       startX = t.clientX; startY = t.clientY;
       startTarget = e.target;
+      axis = null;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (startX === null) return;
+      const t = e.touches[0];
+      const dx = t.clientX - startX, dy = t.clientY - startY;
+      // Ловим ось жеста один раз: горизонталь — свап, вертикаль — скролл
+      if (!axis && (Math.abs(dx) > 12 || Math.abs(dy) > 12)) {
+        axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+      }
+      if (axis !== 'x') return;
+      // Не перехватываем жесты внутри полей ввода (там свап двигает курсор)
+      if (startTarget && startTarget.closest('input, textarea, select')) return;
+      const idx = order.indexOf(state.tab);
+      if (idx === -1) return;
+      const canGo = dx < 0 ? idx < order.length - 1 : idx > 0;
+      // За краем списка панель двигается вполсилы (resistance)
+      const eff = canGo ? dx : (dx > 0 ? Math.max(0, dx * 0.35) : Math.min(0, dx * 0.35));
+      const el = activePanel();
+      if (el) {
+        el.style.transition = 'none';
+        el.style.transform = 'translateX(' + eff + 'px)';
+      }
     }, { passive: true });
 
     document.addEventListener('touchend', (e) => {
       if (startX === null) return;
       const t = e.changedTouches[0];
       const dx = t.clientX - startX;
-      const dy = t.clientY - startY;
-      startX = startY = null;
-      if (Math.abs(dx) < THRESHOLD || Math.abs(dy) > MAX_Y) return;
-      // Не перехватываем жесты внутри полей ввода (там свап двигает курсор)
-      if (startTarget && startTarget.closest('input, textarea, select')) return;
+      const wasHorizontal = axis === 'x';
+      const target = startTarget;
+      startX = startY = null; axis = null; startTarget = null;
+      const el = activePanel();
+      if (!wasHorizontal) return;
+      if (target && target.closest('input, textarea, select')) { if (el) springBack(el); return; }
       const idx = order.indexOf(state.tab);
-      if (idx === -1) return;
-      const next = dx < 0 ? idx + 1 : idx - 1; // свап влево — следующая, вправо — предыдущая
-      if (next < 0 || next >= order.length) return;
-      const btn = document.querySelector(`.tab-btn[data-tab="${order[next]}"]`);
-      if (btn) btn.click();
+      if (idx === -1) { if (el) springBack(el); return; }
+
+      if (Math.abs(dx) >= THRESHOLD) {
+        const next = dx < 0 ? idx + 1 : idx - 1; // влево — следующая, вправо — предыдущая
+        if (next >= 0 && next < order.length) {
+          // Доезжаем за экран и сменяем вкладку (въезд новой панели анимируется как обычно)
+          if (el) {
+            el.style.transition = 'transform .18s ease-in';
+            el.style.transform = 'translateX(' + (dx < 0 ? -160 : 160) + 'px)';
+            setTimeout(() => springBack(el), 190);
+          }
+          const btn = document.querySelector(`.tab-btn[data-tab="${order[next]}"]`);
+          if (btn) btn.click();
+          return;
+        }
+      }
+      // Недоведённый или краевой свап — панель возвращается на место
+      if (el) springBack(el);
     }, { passive: true });
   }
 
