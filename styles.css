@@ -40,7 +40,13 @@ button { color: inherit; }
   width: min(100%, 760px);
   margin: 0 auto;
   padding: 20px 16px calc(32px + env(safe-area-inset-bottom));
+  /* Колонка на всю высоту: шапка, панель вкладок и карусель с внутренним
+     скроллом каждой вкладки — без общей «пустой» высоты страницы */
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
+main { flex: 1 1 auto; min-height: 0; overflow: hidden; }
 
 .hero {
   display: flex;
@@ -142,10 +148,11 @@ button { color: inherit; }
 }
 .tab-panel[hidden] { display: none !important; }
 /* ===== Карусель вкладок: три экрана в горизонтальной ленте ===== */
-.carousel { overflow: hidden; }
+.carousel { overflow: hidden; height: 100%; }
 .carousel-track {
   display: flex;
-  align-items: flex-start;
+  align-items: stretch;
+  height: 100%;
   /* transform управляется из app.js (translateX), анимация — плавный докат */
   transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
@@ -156,7 +163,12 @@ button { color: inherit; }
   min-width: 100%;
   /* Зазор между соседними экранами карусели (шаг в translateX учтён в app.js) */
   margin-right: 16px;
+  /* Каждая вкладка скроллится внутри себя */
+  height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
+.footer { display: none; } /* высота страницы теперь = вьюпорту, футер не помещается; его текст дублируется в «Профиле» */
 /* Отключение анимаций из настроек профиля */
 html.no-anim .tab-indicator,
 html.no-anim .carousel-track { transition: none !important; }
