@@ -1020,6 +1020,10 @@
       // Клик вне любого из графиков и подсказки — закрываем подсказку
       if (!e.target.closest('#mainChart') && !e.target.closest('#nicotineChart') && !e.target.closest('#chartTooltip')) tip.hidden = true;
     });
+    // Скролл панели или жест пальцем — подсказка неактуальна, прячем
+    document.querySelectorAll('.carousel-track > .tab-panel').forEach((p) =>
+      p.addEventListener('scroll', () => { tip.hidden = true; }, { passive: true }));
+    document.addEventListener('touchmove', () => { tip.hidden = true; }, { passive: true });
     return tip;
   }
 
@@ -1038,6 +1042,11 @@
     const cssH = 260;
     canvas.width = Math.floor(cssW * dpr);
     canvas.height = Math.floor(cssH * dpr);
+    // CSS-размер должен совпадать с логическим, иначе на экранах с DPR > 1
+    // (iPhone и др.) канвас растягивается и координаты тапа не совпадают
+    // с нарисованными столбиками
+    canvas.style.width = cssW + 'px';
+    canvas.style.height = cssH + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, cssW, cssH);
     canvas.style.touchAction = 'manipulation';
