@@ -478,6 +478,17 @@
       axis = null;
     }, { passive: true });
 
+    let rafId = null, pendingDx = null, pendingIdx = 0;
+    const applyDrag = () => {
+      rafId = null;
+      if (pendingDx === null) return;
+      const track = $('carouselTrack');
+      if (!track) return;
+      track.classList.add('dragging');
+      track.style.transform = 'translateX(calc(' + (-pendingIdx * 100) + '% + ' + (pendingDx - pendingIdx * CAROUSEL_GAP) + 'px))';
+      pendingDx = null;
+    };
+
     document.addEventListener('touchmove', (e) => {
       if (startX === null) return;
       const t = e.touches[0];
@@ -491,15 +502,16 @@
       if (startTarget && startTarget.closest('input, textarea, select')) return;
       const idx = TAB_ORDER.indexOf(state.tab);
       if (idx === -1) return;
+      // Горизонтальный жест — наш: запрещаем браузеру параллельный скролл,
+      // иначе страница дёргается между нашим transform и скроллом
+      if (e.cancelable) e.preventDefault();
       const canGo = dx < 0 ? idx < TAB_ORDER.length - 1 : idx > 0;
       // За краем списка лента двигается вполсилы (resistance)
       const eff = canGo ? dx : (dx > 0 ? Math.max(0, dx * 0.35) : Math.min(0, dx * 0.35));
-      const track = $('carouselTrack');
-      if (track) {
-        track.classList.add('dragging');
-        track.style.transform = 'translateX(calc(' + (-idx * 100) + '% + ' + (eff - idx * CAROUSEL_GAP) + 'px))';
-      }
-    }, { passive: true });
+      // Обновляем не чаще одного раза на кадр — без очереди событий между кадрами
+      pendingDx = eff; pendingIdx = idx;
+      if (rafId === null) rafId = requestAnimationFrame(applyDrag);
+    }, { passive: false });
 
     document.addEventListener('touchend', (e) => {
       if (startX === null) return;
@@ -508,6 +520,7 @@
       const wasHorizontal = axis === 'x';
       const target = startTarget;
       startX = startY = null; axis = null; startTarget = null;
+      if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; pendingDx = null; }
       if (!wasHorizontal) return;
       if (target && target.closest('input, textarea, select')) { moveCarousel(TAB_ORDER.indexOf(state.tab)); return; }
       const idx = TAB_ORDER.indexOf(state.tab);
